@@ -11,7 +11,8 @@ Novo topo do site da Kaza Invest (kaza.rpcaconde.com.br): fachada da sede com mo
 | `hero/hero.js` | 2.5D (WebGL), cortina ao rolar, menu que muda de cor, busca. JavaScript puro, sem dependências |
 | `hero/assets/` | `fachada.jpg` (fachada retocada, 2400 px), `fachada_depth.png` (mapa de profundidade) e o logo em SVG |
 | `demo/` | Página de demonstração completa (hero + catálogo + "Sobre nós") só para ver funcionando |
-| `docker-compose.yml` | Sobe a demo num nginx local |
+| `docker-compose.yml` + `docker/nginx.conf` | Sobe a demo num nginx local com a mesma CSP do site |
+| `PROMPT-INTEGRACAO.md` | Prompt pronto para o Claude Code fazer a integração no repositório do site |
 
 ## Ver funcionando
 
@@ -27,17 +28,14 @@ Abra http://localhost:8088/demo/. Sem Docker: `python3 -m http.server 8088` na r
 
 1. **Copiar os arquivos.** Coloque a pasta `hero/` dentro dos assets do site, por exemplo em `assets/hero/`. Mantenha `hero.css` e a pasta `assets/` juntos: o CSS aponta para `assets/fachada.jpg` relativo a ele.
 
-2. **Fontes, CSS e JS** no `index.html`:
+2. **CSS e JS** no `index.html` (as fontes Manrope e Instrument já vêm do `site.css`; não use Google Fonts, a CSP do site bloqueia):
 
    ```html
    <!-- no <head>, depois do site.css -->
-   <link rel="preconnect" href="https://fonts.googleapis.com">
-   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
    <link rel="preload" as="image" href="./assets/hero/assets/fachada.jpg">
    <link rel="stylesheet" href="./assets/hero/hero.css">
 
-   <!-- no fim do <body>, antes ou depois do site.js -->
+   <!-- no fim do <body> -->
    <script src="./assets/hero/hero.js" defer></script>
    ```
 
@@ -51,25 +49,17 @@ Abra http://localhost:8088/demo/. Sem Docker: `python3 -m http.server 8088` na r
 
    O hero usa `position: sticky` e fica parado ao fundo. Tudo que vem depois dele precisa ter fundo próprio (as seções do site já têm).
 
-5. **Ligar a busca ao catálogo.** O hero não filtra nada sozinho: ao buscar, ele dispara um evento e rola até `#catalogo`. No `site.js`, escute o evento e chame a função de filtro que já existe:
+5. **Ligar a busca ao catálogo.** O `site.js` depende do formulário `#busca` (campos `q` e `tipo`). O caminho recomendado é o formulário do hero assumir esse papel: `id="busca"`, `name="q"` no campo "Onde" e `name="tipo"` no tipo de imóvel, e o envio passa a ser tratado pelo `site.js` (que já filtra, atualiza a URL e rola até o catálogo). O hero também dispara o evento `kaza:buscar` com `{ negocio: 'VENDA'|'LOCACAO', tipo, onde }`, caso prefiram ligar por ele. Detalhes no `PROMPT-INTEGRACAO.md`.
 
-   ```js
-   document.addEventListener('kaza:buscar', (e) => {
-     const { negocio, tipo, onde } = e.detail;
-     // negocio: 'VENDA' ou 'LOCACAO'  (mesmos valores do data-purpose do menu atual)
-     // tipo:    '', 'CASA', 'APARTAMENTO', 'CHACARA', 'TERRENO', 'COMERCIAL'
-     // onde:    texto livre (bairro ou região)
-     aplicarFiltros({ finalidade: negocio, tipo, busca: onde }); // ← trocar pela função real do catálogo
-   });
+6. **Barra fixa do celular.** O site tem a barra `.mobile-nav` fixa no rodapé até 840 px. Para a busca do hero não ficar escondida atrás dela:
+
+   ```css
+   @media (max-width:840px){ .general-public .kz-hero{ --kz-hero-bottom: calc(79px + env(safe-area-inset-bottom)); } }
    ```
 
-   Os atalhos "Casas / Apartamentos / Chácaras / Terrenos" usam o mesmo evento.
+## CSP do site
 
-6. **Configuração opcional**, antes de carregar o `hero.js`:
-
-   ```html
-   <script>window.KAZA_HERO = { catalogo: '#catalogo' };</script>
-   ```
+O site responde com `Content-Security-Policy: default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self' …`. O pacote já respeita isso: sem `<script>` inline, sem `style=""` no HTML e sem fontes externas. O `docker compose up` usa a mesma CSP, então o que funcionar na demo funciona no site.
 
 ## O que mudou no menu
 

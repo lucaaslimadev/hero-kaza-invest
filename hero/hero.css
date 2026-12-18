@@ -2,7 +2,7 @@
 :root{
   --kz-queimado:#9b2f1e; --kz-queimado-cl:#c2462b; --kz-queimado-esc:#5e1a10; --kz-noite:#1c0a06;
   --kz-ouro:#d9b46a; --kz-creme:#f6e7cf; --kz-paper:#f8f5ef; --kz-ink:#1d2126; --kz-muted:#6b5b55; --kz-line:#e6ddd6;
-  --kz-serif:"Instrument Serif",Georgia,serif; --kz-sans:Manrope,system-ui,sans-serif;
+  --kz-serif:Instrument,"Instrument Serif",Georgia,serif; --kz-sans:Manrope,system-ui,sans-serif;
   --kz-ease:cubic-bezier(.22,1,.36,1);
 }
 /* reset só dentro do hero e do menu, para não mexer no resto do site */
@@ -159,3 +159,8 @@
 
 /* a seção logo depois do hero precisa ficar por cima dele (efeito cortina) */
 .kz-after-hero{position:relative;z-index:2;background:var(--kz-paper);border-radius:36px 36px 0 0;box-shadow:0 -30px 70px rgba(20,4,2,.35)}
+/* atrasos da entrada (sem style="" no HTML, por causa da CSP do site) */
+.kz-d1{transition-delay:.15s}.kz-d2{transition-delay:.7s}.kz-d3{transition-delay:.85s}.kz-d4{transition-delay:1s}.kz-d5{transition-delay:1.15s}
+/* espaço extra embaixo quando o site tem barra fixa no rodapé do celular */
+.kz-hero{--kz-hero-bottom:0px}
+@media (max-width:760px){.kz-hero-in{padding-bottom:calc(28px + var(--kz-hero-bottom))}}
