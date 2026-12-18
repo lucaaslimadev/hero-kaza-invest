@@ -1,0 +1,8 @@
+# Sobe a demo localmente: docker compose up  →  http://localhost:8088/demo/
+services:
+  demo:
+    image: nginx:1.27-alpine
+    ports:
+      - "8088:80"
+    volumes:
+      - ./:/usr/share/nginx/html:ro
